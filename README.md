@@ -2,7 +2,8 @@
 
 **AuraCare** is a Next-Gen Telehealth & Specialist Care Booking Platform REST API built with **Node.js**, **Express.js (v5)**, **MongoDB Atlas**, **SSLCommerz Sandbox**, **Google Gemini AI**, and **ImgBB**.
 
-- **Live Client URL:** https://auracare-health.vercel.app
+- **Live Client URL:** https://auracare-client.vercel.app
+- **Live Backend API:** https://auracare-server.vercel.app
 - **Architecture:** Modular Express Controllers, Routes, Middlewares, Services & Native MongoDB Driver
 
 ---

@@ -36,6 +36,7 @@ app.use(
 
       const allowedOrigins = [
         process.env.CLIENT_URL,
+        'https://auracare-client.vercel.app',
         'https://auracare-health.vercel.app',
         'http://localhost:3000',
         'http://127.0.0.1:3000',

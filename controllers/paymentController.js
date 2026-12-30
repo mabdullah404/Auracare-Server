@@ -3,7 +3,13 @@ import { collections, toObjectId } from '../config/db.js';
 import { initiateSSLCommerzPayment } from '../services/sslcommerzService.js';
 
 function getClientBaseUrl() {
-  return (process.env.CLIENT_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const envUrl = (process.env.CLIENT_URL || '').trim().replace(/\/+$/, '');
+  if (envUrl && (!process.env.VERCEL || !envUrl.includes('localhost'))) {
+    return envUrl;
+  }
+  return process.env.VERCEL || process.env.NODE_ENV === 'production'
+    ? 'https://auracare-client.vercel.app'
+    : 'http://localhost:3000';
 }
 
 function getServerBaseUrl(req) {

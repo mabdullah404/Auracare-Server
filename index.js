@@ -28,16 +28,27 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 const app = express();
 const port = process.env.PORT || 5000;
 
-// CORS configuration supporting local development and Vercel/Render production deployments
-app.use(
-  cors({
+// CORS configuration supporting local dev, Vercel/Render production, and SSLCommerz payment callbacks
+app.use((req, res, next) => {
+  // Payment gateway form POST redirects come from SSLCommerz / bank / 'null' origins
+  if (
+    req.path.startsWith('/api/payments/success/') ||
+    req.path.startsWith('/api/payments/fail/') ||
+    req.path.startsWith('/api/payments/cancel/') ||
+    req.path === '/api/payments/ipn'
+  ) {
+    return next();
+  }
+  return cors({
     origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
+      if (!origin || origin === 'null') return callback(null, true);
 
       const allowedOrigins = [
         process.env.CLIENT_URL,
         'https://auracare-client.vercel.app',
         'https://auracare-health.vercel.app',
+        'https://sandbox.sslcommerz.com',
+        'https://securepay.sslcommerz.com',
         'http://localhost:3000',
         'http://127.0.0.1:3000',
         'http://localhost:3001',
@@ -47,6 +58,7 @@ app.use(
       if (
         allowedOrigins.includes(origin) ||
         origin.endsWith('.vercel.app') ||
+        origin.endsWith('.sslcommerz.com') ||
         process.env.NODE_ENV !== 'production'
       ) {
         return callback(null, true);
@@ -54,8 +66,8 @@ app.use(
       return callback(new Error('Blocked by CORS policy'));
     },
     credentials: true,
-  })
-);
+  })(req, res, next);
+});
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
